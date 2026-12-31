@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#030712" />
+  <title>Countdown to JourneyMan</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap');
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background-color: #030712;
+      color: #a8f0ff;
+      font-family: 'Orbitron', 'Share Tech Mono', -apple-system, BlinkMacSystemFont, monospace;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+    }
+
+    /* Animated Pegasus Prime / Temporal Rip Canvas */
+    #bgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      display: block;
+      background: radial-gradient(circle at 50% 45%, #0b1c36 0%, #050b18 55%, #02040a 100%);
+    }
+
+    /* Retro 90s Pre-rendered CRT Scanline Overlay */
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 229, 255, 0.03) 0px,
+        rgba(0, 229, 255, 0.03) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+    }
+
+    /* Classic TSA Bio-Suit Metallic HUD Frame */
+    .tsa-frame {
+      position: relative;
+      z-index: 2;
+      width: min(94vw, 800px);
+      padding: clamp(1.75rem, 4vw, 2.75rem) clamp(1.1rem, 3.5vw, 2.4rem) clamp(1.25rem, 3vw, 2.2rem);
+      background: linear-gradient(145deg, rgba(16, 30, 50, 0.86), rgba(6, 13, 24, 0.92));
+      border: 2px solid #2b6cb0;
+      border-radius: 14px;
+      box-shadow:
+        0 0 0 4px rgba(10, 22, 38, 0.9),
+        0 0 0 6px #4a5568,
+        0 0 40px rgba(0, 212, 255, 0.25),
+        inset 0 0 28px rgba(0, 180, 255, 0.14);
+      text-align: center;
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+    }
+
+    /* Corner Rivets / Industrial 1990s Details */
+    .hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: clamp(0.6rem, 1.5vw, 0.72rem);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .hud-left { color: #63b3ed; opacity: 0.85; }
+    .hud-right { color: #f6ad55; }
+
+    .badge {
+      display: inline-block;
+      margin-bottom: 0.7rem;
+      padding: 0.3rem 0.85rem;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: clamp(0.68rem, 1.6vw, 0.82rem);
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: #ffd166;
+      background: rgba(255, 209, 102, 0.08);
+      border: 1px solid rgba(255, 209, 102, 0.45);
+      border-radius: 4px;
+    }
+
+    h1 {
+      font-size: clamp(1.35rem, 4.4vw, 2.75rem);
+      font-weight: 900;
+      letter-spacing: clamp(1.5px, 0.4vw, 3px);
+      text-transform: uppercase;
+      color: #e0f7ff;
+      text-shadow:
+        0 0 10px rgba(0, 212, 255, 0.8),
+        0 0 24px rgba(0, 140, 255, 0.6),
+        2px 2px 0 #08203a;
+      margin-bottom: 0.5rem;
+      line-height: 1.15;
+    }
+
+    .subtitle {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: clamp(0.78rem, 1.8vw, 0.96rem);
+      color: #90cdf4;
+      letter-spacing: 1.2px;
+      margin-bottom: clamp(1.1rem, 3vw, 2rem);
+    }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: clamp(0.55rem, 2vw, 1rem);
+      margin-bottom: clamp(1.1rem, 2.5vw, 1.8rem);
+    }
+
+    .time-box {
+      background: linear-gradient(180deg, rgba(4, 14, 28, 0.95) 0%, rgba(10, 28, 52, 0.9) 100%);
+      border: 1px solid #38bdf8;
+      border-radius: 8px;
+      padding: clamp(0.75rem, 2.2vw, 1.15rem) 0.4rem clamp(0.6rem, 1.8vw, 0.9rem);
+      box-shadow:
+        inset 0 0 14px rgba(0, 212, 255, 0.18),
+        0 6px 16px rgba(0, 0, 0, 0.55);
+    }
+
+    .time-value {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: clamp(1.75rem, 5.5vw, 3.6rem);
+      line-height: 1;
+      color: #00f0ff;
+      text-shadow: 0 0 12px rgba(0, 240, 255, 0.85);
+      display: block;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .time-label {
+      margin-top: 0.45rem;
+      font-size: clamp(0.62rem, 1.4vw, 0.74rem);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #93c5fd;
+    }
+
+    .footer-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 0.9rem;
+      border-top: 1px solid rgba(56, 189, 248, 0.3);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: clamp(0.72rem, 1.6vw, 0.82rem);
+      color: #7dd3fc;
+      gap: 0.6rem 1rem;
+      flex-wrap: wrap;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      background: #22d3ee;
+      border-radius: 50%;
+      margin-right: 6px;
+      box-shadow: 0 0 8px #22d3ee;
+      -webkit-animation: pulse 1.6s infinite;
+      animation: pulse 1.6s infinite;
+    }
+
+    @-webkit-keyframes pulse {
+      0%, 100% { opacity: 1; -webkit-transform: scale(1); transform: scale(1); }
+      50% { opacity: 0.4; -webkit-transform: scale(0.85); transform: scale(0.85); }
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    .launched {
+      color: #ffd166 !important;
+      text-shadow: 0 0 16px rgba(255, 209, 102, 0.9) !important;
+    }
+
+    /* Portrait / Tall Narrow Screens */
+    @media (orientation: portrait), (max-width: 600px) {
+      .tsa-frame {
+        width: min(94vw, 480px);
+      }
+      .countdown-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .footer-bar {
+        flex-direction: column;
+        justify-content: center;
+        text-align: center;
+      }
+    }
+
+    /* Short Landscape Screens (e.g. phone held sideways) */
+    @media (orientation: landscape) and (max-height: 500px) {
+      .tsa-frame {
+        width: min(94vw, 760px);
+        padding: 1rem 1.4rem 0.9rem;
+      }
+      .hud-top { margin-bottom: 0.35rem; }
+      .badge { margin-bottom: 0.35rem; padding: 0.2rem 0.65rem; }
+      h1 { font-size: clamp(1.2rem, 3.5vw, 1.85rem); margin-bottom: 0.25rem; }
+      .subtitle { margin-bottom: 0.75rem; font-size: 0.78rem; }
+      .countdown-grid {
+        grid-template-columns: repeat(4, 1fr);
+        margin-bottom: 0.75rem;
+        gap: 0.6rem;
+      }
+      .time-box { padding: 0.55rem 0.35rem 0.45rem; }
+      .time-value { font-size: clamp(1.4rem, 4.5vw, 2.2rem); }
+      .footer-bar { padding-top: 0.55rem; }
+    }
+
+    /* Ultrawide / Large Desktop Screens */
+    @media (min-aspect-ratio: 2/1) and (min-width: 1100px) {
+      .tsa-frame {
+        width: min(72vw, 980px);
+        padding: 2.6rem 3rem 2.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bgCanvas"></canvas>
+  <div class="scanlines"></div>
+
+  <main class="tsa-frame">
+    <div class="hud-top">
+      <span class="hud-left">TSA-UNIT // PEGASUS-01</span>
+      <span class="hud-right">TEMPORAL LOCK: ACTIVE</span>
+    </div>
+    <div class="badge">Temporal Security Agency // Jump Sequence</div>
+    <h1>Countdown to JourneyMan</h1>
+    <p class="subtitle">Target Arrival: Friday, January 1, 2027 &bull; 10:00:00 AM EST</p>
+
+    <section class="countdown-grid" aria-live="polite">
+      <div class="time-box">
+        <span class="time-value" id="days">00</span>
+        <div class="time-label">Days</div>
+      </div>
+      <div class="time-box">
+        <span class="time-value" id="hours">00</span>
+        <div class="time-label">Hours</div>
+      </div>
+      <div class="time-box">
+        <span class="time-value" id="minutes">00</span>
+        <div class="time-label">Minutes</div>
+      </div>
+      <div class="time-box">
+        <span class="time-value" id="seconds">00</span>
+        <div class="time-label">Seconds</div>
+      </div>
+    </section>
+
+    <div class="footer-bar">
+      <div><span class="status-dot"></span><span id="statusText">PEGASUS BIO-CHIP SYNCED</span></div>
+      <div id="clockDisplay">EST --:--:--</div>
+    </div>
+  </main>
+
+  <script>
+    // Target: Friday, January 1, 2027 at 10:00:00 AM Eastern Standard Time (UTC-5)
+    // Numeric UTC constructor avoids any Safari/WebKit ISO string parsing quirks
+    const targetTime = Date.UTC(2027, 0, 1, 15, 0, 0);
+
+    const daysEl = document.getElementById("days");
+    const hoursEl = document.getElementById("hours");
+    const minutesEl = document.getElementById("minutes");
+    const secondsEl = document.getElementById("seconds");
+    const statusText = document.getElementById("statusText");
+    const clockDisplay = document.getElementById("clockDisplay");
+
+    function pad(num) {
+      return String(num).padStart(2, "0");
+    }
+
+    function formatEstClock(nowMs) {
+      try {
+        return new Intl.DateTimeFormat("en-US", {
+          timeZone: "America/New_York",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: true
+        }).format(new Date(nowMs));
+      } catch (e) {
+        return new Date(nowMs).toLocaleTimeString();
+      }
+    }
+
+    function updateCountdown() {
+      const now = Date.now();
+      const diff = targetTime - now;
+
+      clockDisplay.textContent = "EST: " + formatEstClock(now);
+
+      if (diff <= 0) {
+        daysEl.textContent = "00";
+        hoursEl.textContent = "00";
+        minutesEl.textContent = "00";
+        secondsEl.textContent = "00";
+        [daysEl, hoursEl, minutesEl, secondsEl].forEach(function (el) {
+          el.classList.add("launched");
+        });
+        statusText.textContent = "TEMPORAL JUMP INITIATED — WELCOME TO JOURNEYMAN!";
+        return;
+      }
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((diff / (1000 * 60)) % 60);
+      const seconds = Math.floor((diff / 1000) % 60);
+
+      daysEl.textContent = pad(days);
+      hoursEl.textContent = pad(hours);
+      minutesEl.textContent = pad(minutes);
+      secondsEl.textContent = pad(seconds);
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // Background Canvas: Retro 90s Pegasus Prime Temporal Vortex & Bio-Suit Grid
+    // Scales crisply on Retina/HiDPI Safari & Chrome displays and adapts to screen shape
+    const canvas = document.getElementById("bgCanvas");
+    const ctx = canvas.getContext("2d");
+    let w = 0, h = 0, cx = 0, cy = 0, minDim = 0;
+    let time = 0;
+    let particles = [];
+
+    function initParticles() {
+      const maxR = Math.max(w, h) * 0.65;
+      particles = Array.from({ length: 120 }, function () {
+        return {
+          angle: Math.random() * Math.PI * 2,
+          radius: 40 + Math.random() * maxR,
+          speed: 0.002 + Math.random() * 0.006,
+          size: 1 + Math.random() * 2.2,
+          hue: Math.random() > 0.7 ? "#ffd166" : "#38bdf8"
+        };
+      });
+    }
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      canvas.style.width = w + "px";
+      canvas.style.height = h + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cx = w / 2;
+      cy = h / 2;
+      minDim = Math.min(w, h);
+      initParticles();
+    }
+
+    window.addEventListener("resize", resize);
+    window.addEventListener("orientationchange", resize);
+    resize();
+
+    function drawFrame() {
+      time += 0.012;
+      ctx.fillStyle = "rgba(3, 8, 19, 0.25)";
+      ctx.fillRect(0, 0, w, h);
+
+      // Perspective 90s Pre-Rendered Corridor Grid (Bottom & Top)
+      ctx.save();
+      ctx.strokeStyle = "rgba(0, 180, 255, 0.16)";
+      ctx.lineWidth = 1;
+      const horizonY = cy;
+      const numVerticals = w > h ? 18 : 10;
+      const stepInner = minDim * 0.04;
+      const stepOuter = minDim * 0.22;
+
+      for (let i = -numVerticals; i <= numVerticals; i++) {
+        ctx.beginPath();
+        ctx.moveTo(cx + i * stepInner, horizonY);
+        ctx.lineTo(cx + i * stepOuter, h);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(cx + i * stepInner, horizonY);
+        ctx.lineTo(cx + i * stepOuter, 0);
+        ctx.stroke();
+      }
+
+      for (let r = 0; r < 10; r++) {
+        const progress = ((r / 10) + (time * 0.22)) % 1;
+        const yOff = Math.pow(progress, 2.2) * (h / 2);
+        ctx.beginPath();
+        ctx.moveTo(0, horizonY + yOff);
+        ctx.lineTo(w, horizonY + yOff);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(0, horizonY - yOff);
+        ctx.lineTo(w, horizonY - yOff);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Rotating Pegasus Temporal Rings scaled to viewport
+      ctx.save();
+      ctx.translate(cx, cy);
+      for (let i = 0; i < 6; i++) {
+        const radius = minDim * (0.16 + i * 0.095);
+        ctx.save();
+        ctx.rotate(time * (i % 2 === 0 ? 0.35 : -0.25) + i * 0.7);
+        ctx.strokeStyle = i % 2 === 0 ? "rgba(0, 224, 255, 0.28)" : "rgba(255, 200, 90, 0.22)";
+        ctx.lineWidth = 2 + (i % 2);
+        ctx.setLineDash([18 + i * 6, 12]);
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Central temporal glow
+      const glowRadius = minDim * 0.38;
+      const glow = ctx.createRadialGradient(0, 0, 10, 0, 0, glowRadius);
+      glow.addColorStop(0, "rgba(0, 240, 255, 0.22)");
+      glow.addColorStop(0.5, "rgba(37, 99, 235, 0.12)");
+      glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, 0, glowRadius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Swirling chrono-particles
+      const yScale = h / Math.max(w, h) * 0.9 + 0.15;
+      for (let j = 0; j < particles.length; j++) {
+        const p = particles[j];
+        p.angle += p.speed;
+        const px = cx + Math.cos(p.angle) * p.radius;
+        const py = cy + Math.sin(p.angle) * p.radius * yScale;
+        ctx.fillStyle = p.hue;
+        ctx.beginPath();
+        ctx.arc(px, py, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      requestAnimationFrame(drawFrame);
+    }
+
+    drawFrame();
+  </script>
+</body>
+</html>
